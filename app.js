@@ -191,7 +191,23 @@ function moKhoa(che, chu = '') {
   $('kPhu').style.visibility = phu ? '' : 'hidden';
   veCham();
 }
+// Dien thoai giu app chay ngam nhieu ngay: qua dau thang thi tu chuyen sang thang moi,
+// tru khi nguoi dung dang tu chon xem mot thang khac.
+let thangTuDong = thang;
+function theoThangMoi() {
+  const nay = T.thangCua(T.homNay());
+  if (nay === thangTuDong) return false;
+  const dangXemThangCu = thang === thangTuDong;
+  thangTuDong = nay;
+  if (!dangXemThangCu) return false;
+  thang = nay;
+  locHu = '';
+  luuTrang('replace');
+  return true;
+}
+
 function moApp() {
+  theoThangMoi();
   $('khoa').hidden = true;
   K.che = ''; K.so = ''; K.sai = 0;
   dongBo();
@@ -820,10 +836,15 @@ document.addEventListener('visibilitychange', () => {
   }
   document.body.classList.remove('che');
   if (S.lk && P && $('khoa').hidden && Date.now() - lucAn > 60000) moKhoa('nhap');
+  theoThangMoi();
   veAnToan();
   dongBo();
 });
-setInterval(() => { if (!document.hidden) dongBo(); }, 60000);
+setInterval(() => {
+  if (document.hidden) return;
+  if (theoThangMoi()) veAnToan();
+  dongBo();
+}, 60000);
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');
 
 nhanLinkTuDiaChi();
